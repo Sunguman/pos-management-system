@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if customer else 'New' }} customer{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow"><a href="{{ url_for('customers.index') }}" style="color:var(--primary-dk)">Customers</a> / {{ 'Edit' if customer else 'New' }}</div><h1>{{ 'Edit customer' if customer else 'Add a customer' }}</h1></div></div>
+<div style="max-width:560px"><div class="card"><div class="card-pad">
+  <form method="post">
+    <div class="field"><label>Full name</label><input name="name" value="{{ customer.name if customer else '' }}" placeholder="e.g. Mary Njeri" required /></div>
+    <div class="form-row">
+      <div class="field"><label>Phone</label><input name="phone" value="{{ customer.phone if customer else '' }}" placeholder="0722 000 000" /></div>
+      <div class="field"><label>Email</label><input type="email" name="email" value="{{ customer.email if customer else '' }}" placeholder="name@example.com" /></div>
+    </div>
+    <div class="divider"></div>
+    <div style="display:flex;gap:10px"><button class="btn btn-primary">{{ 'Save changes' if customer else 'Add customer' }}</button><a href="{{ url_for('customers.index') }}" class="btn btn-ghost">Cancel</a></div>
+  </form>
+</div></div></div>
+{% endblock %}

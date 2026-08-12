@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="eyebrow">Analytics</div><h1>Reports</h1><div class="sub">Sales performance over your chosen period</div></div>
+  <form class="toolbar" method="get" style="margin:0">
+    <input type="date" name="start" value="{{ start }}" class="mono" style="height:40px;border:1px solid var(--line-strong);border-radius:10px;padding:0 12px" />
+    <span class="muted">to</span>
+    <input type="date" name="end" value="{{ end }}" class="mono" style="height:40px;border:1px solid var(--line-strong);border-radius:10px;padding:0 12px" />
+    <button class="btn btn-primary btn-sm">Apply</button>
+  </form>
+</div>
+
+<div class="grid g-4" style="margin-bottom:18px">
+  <div class="kpi"><div class="kpi-label">Revenue</div><div class="kpi-val" style="font-size:24px"><span class="cur">{{ CURRENCY }}</span>{{ "{:,.0f}".format(total_revenue) }}</div></div>
+  <div class="kpi accent"><div class="kpi-label">Transactions</div><div class="kpi-val" style="font-size:24px">{{ txn_count }}</div></div>
+  <div class="kpi ink"><div class="kpi-label">Avg. sale</div><div class="kpi-val" style="font-size:24px"><span class="cur">{{ CURRENCY }}</span>{{ "{:,.0f}".format(avg_sale) }}</div></div>
+  <div class="kpi amber"><div class="kpi-label">Items sold</div><div class="kpi-val" style="font-size:24px">{{ items_sold }}</div></div>
+</div>
+
+<div class="grid g-2-1" style="margin-bottom:18px">
+  <div class="card">
+    <div class="card-head"><h3>Daily revenue</h3></div>
+    <div class="card-pad"><canvas id="revChart" height="110"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Payment breakdown</h3></div>
+    <div class="card-pad">
+      {% for method, amount, cnt in pay_rows %}
+      <div class="list-row">
+        <span class="badge info">{{ method }}</span>
+        <div style="flex:1"></div>
+        <div class="text-right"><div class="t-num">{{ CURRENCY }} {{ "{:,.0f}".format(amount) }}</div><div class="muted" style="font-size:11.5px">{{ cnt }} sales</div></div>
+      </div>
+      {% else %}<div class="empty" style="padding:20px">No payments in range.</div>{% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head"><h3>Top products by revenue</h3></div>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Product</th><th>Units sold</th><th class="text-right">Revenue</th></tr></thead>
+    <tbody>
+      {% for product, sold, revenue in top_products %}
+      <tr><td class="t-strong">{{ product.name }}</td><td>{{ sold }}</td><td class="text-right t-num">{{ CURRENCY }} {{ "{:,.0f}".format(revenue) }}</td></tr>
+      {% else %}<tr><td colspan="3" class="empty">No sales in the selected period.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+new Chart(document.getElementById('revChart'), {
+  type: 'bar',
+  data: { labels: {{ trend_labels|tojson }}, datasets:[{ data: {{ trend_values|tojson }}, backgroundColor:'#0fa968', borderRadius:5, maxBarThickness:26 }] },
+  options: { plugins:{legend:{display:false}}, scales:{ y:{ ticks:{callback:v=>'{{ CURRENCY }} '+v.toLocaleString()}, grid:{color:'#eef1f5'} }, x:{grid:{display:false},ticks:{maxRotation:0,autoSkip:true,maxTicksLimit:12}} }, maintainAspectRatio:false }
+});
+</script>
+{% endblock %}

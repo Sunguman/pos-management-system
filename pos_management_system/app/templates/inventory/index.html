@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Inventory{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Stock control</div><h1>Inventory</h1><div class="sub">Stock levels and reorder alerts</div></div></div>
+
+<div class="grid g-4" style="margin-bottom:18px">
+  <div class="kpi ink"><div class="kpi-label">Stock value</div><div class="kpi-val" style="font-size:24px"><span class="cur">{{ CURRENCY }}</span>{{ "{:,.0f}".format(stock_value) }}</div></div>
+  <div class="kpi"><div class="kpi-label">Healthy</div><div class="kpi-val" style="font-size:24px">{{ ok_count }}</div><div class="kpi-foot">above reorder level</div></div>
+  <div class="kpi amber"><div class="kpi-label">Low stock</div><div class="kpi-val" style="font-size:24px">{{ low_count }}</div><div class="kpi-foot">need restocking soon</div></div>
+  <div class="kpi" style="--primary:#e5484d"><div class="kpi-label">Out of stock</div><div class="kpi-val" style="font-size:24px">{{ out_count }}</div><div class="kpi-foot">unavailable to sell</div></div>
+</div>
+
+<div class="card"><div class="table-wrap">
+  <table class="data">
+    <thead><tr><th>Product</th><th>SKU</th><th>In stock</th><th>Reorder level</th><th>Status</th><th>Restock</th></tr></thead>
+    <tbody>
+      {% for p in products %}
+      <tr>
+        <td class="t-strong">{{ p.name }}</td>
+        <td class="t-mono">{{ p.sku }}</td>
+        <td class="t-num">{{ p.stock_qty }}</td>
+        <td>{{ p.reorder_level }}</td>
+        <td>{% if p.stock_status=='out' %}<span class="badge out">Out of stock</span>{% elif p.stock_status=='low' %}<span class="badge low"><span class="dotb"></span>Low</span>{% else %}<span class="badge ok">Healthy</span>{% endif %}</td>
+        <td>
+          {% if current_user.role in ['Admin','Manager','Storekeeper'] %}
+          <form method="post" action="{{ url_for('inventory.restock', product_id=p.id) }}" style="display:flex;gap:6px;align-items:center">
+            <input type="number" name="qty" min="1" placeholder="Qty" style="width:74px;height:34px;border:1px solid var(--line-strong);border-radius:8px;padding:0 8px;font-size:13px" />
+            <button class="btn btn-ghost btn-sm">Add</button>
+          </form>
+          {% else %}<span class="muted">—</span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% endblock %}

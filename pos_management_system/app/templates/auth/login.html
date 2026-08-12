@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign in · PesaPoint POS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-brand">
+    <div class="logo"><div class="brand-mark">P</div><div class="brand-name">PesaPoint<small>POS MANAGEMENT</small></div></div>
+    <div>
+      <h2>Run your shop from one calm screen.</h2>
+      <p>Sales, stock, customers and reports — together, and always in sync.</p>
+      <div class="auth-feats">
+        {% for f in ['Ring up sales and print receipts in seconds','Stock updates itself after every sale','See what sells and what is running low'] %}
+        <div class="auth-feat"><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span>{{ f }}</div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="muted" style="color:#7b84a0;font-size:12.5px">© 2026 PesaPoint. Built with Flask.</div>
+  </div>
+
+  <div class="auth-form-side">
+    <div class="auth-card">
+      <h1>Sign in</h1>
+      <p class="lead">Welcome back. Enter your details to continue.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}
+        <div class="flash {{ cat }}" style="position:static;box-shadow:none;border:1px solid var(--line);margin-bottom:14px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+          <div>{{ msg }}</div>
+        </div>
+        {% endfor %}
+      {% endwith %}
+
+      <form method="post">
+        <div class="field">
+          <label>Email address</label>
+          <input type="email" name="email" value="{{ email or '' }}" placeholder="you@shop.co.ke" required autofocus />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" name="password" placeholder="••••••••" required />
+        </div>
+        <div class="remember">
+          <label><input type="checkbox" name="remember" /> Remember me</label>
+          <a href="#" style="color:var(--primary-dk);font-weight:600">Forgot password?</a>
+        </div>
+        <button class="btn btn-primary btn-lg" style="width:100%;justify-content:center">Sign in</button>
+      </form>
+
+      <div class="demo-creds">
+        <b>Demo accounts</b> — password shown after the slash:<br>
+        <code>admin@pos.co.ke / admin123</code> ·
+        <code>cashier@pos.co.ke / cashier123</code>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

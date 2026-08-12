@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Sales History{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Transactions</div><h1>Sales History</h1><div class="sub">{{ sales|length }} transactions</div></div></div>
+
+<form class="toolbar" method="get">
+  <div class="search-inline">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+    <input name="q" value="{{ q }}" placeholder="Search receipt no…" />
+  </div>
+  <select name="status" onchange="this.form.submit()">
+    <option value="">All statuses</option>
+    <option value="completed" {{ 'selected' if status=='completed' }}>Completed</option>
+    <option value="voided" {{ 'selected' if status=='voided' }}>Voided</option>
+  </select>
+  <button class="btn btn-ghost btn-sm">Search</button>
+</form>
+
+<div class="card"><div class="table-wrap">
+  <table class="data">
+    <thead><tr><th>Receipt</th><th>Date &amp; time</th><th>Cashier</th><th>Customer</th><th>Items</th><th>Payment</th><th>Status</th><th class="text-right">Amount</th></tr></thead>
+    <tbody>
+      {% for s in sales %}
+      <tr onclick="location.href='{{ url_for('sales.detail', sale_id=s.id) }}'" style="cursor:pointer">
+        <td class="t-mono">{{ s.receipt_no }}</td>
+        <td>{{ s.sale_date.strftime('%d %b %Y, %H:%M') }}</td>
+        <td>{{ s.user.name }}</td>
+        <td>{{ s.customer.name if s.customer else '—' }}</td>
+        <td>{{ s.item_count }}</td>
+        <td>{% if s.payment %}<span class="badge info">{{ s.payment.method }}</span>{% else %}—{% endif %}</td>
+        <td>{% if s.status=='completed' %}<span class="badge ok"><span class="dotb"></span>Completed</span>{% else %}<span class="badge out">Voided</span>{% endif %}</td>
+        <td class="text-right t-num">{{ CURRENCY }} {{ "{:,.0f}".format(s.total_amount) }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="empty"><h3>No transactions</h3><p>Sales you process will appear here.</p></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% endblock %}

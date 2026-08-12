@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Customers{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="eyebrow">Directory</div><h1>Customers</h1><div class="sub">{{ customers|length }} customers</div></div>
+  <a href="{{ url_for('customers.create') }}" class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Add customer</a>
+</div>
+
+<form class="toolbar" method="get">
+  <div class="search-inline">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+    <input name="q" value="{{ q }}" placeholder="Search name or phone…" />
+  </div>
+  <button class="btn btn-ghost btn-sm">Search</button>
+</form>
+
+<div class="grid g-3">
+  {% for c in customers %}
+  <div class="card" onclick="location.href='{{ url_for('customers.detail', customer_id=c.id) }}'" style="cursor:pointer">
+    <div class="card-pad">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+        <div class="avatar-sq" style="width:44px;height:44px;font-size:16px">{{ c.name[0] }}</div>
+        <div><div class="t-strong">{{ c.name }}</div><div class="muted" style="font-size:12.5px">{{ c.phone or 'No phone' }}</div></div>
+      </div>
+      <div class="row-between">
+        <div><div class="muted" style="font-size:11.5px">Total spent</div><div class="t-num">{{ CURRENCY }} {{ "{:,.0f}".format(c.total_spent) }}</div></div>
+        <div class="text-right"><div class="muted" style="font-size:11.5px">Purchases</div><div class="t-num">{{ c.transaction_count }}</div></div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="card" style="grid-column:1/-1"><div class="empty"><h3>No customers yet</h3><p>Add your first customer to start tracking purchases.</p></div></div>
+  {% endfor %}
+</div>
+{% endblock %}

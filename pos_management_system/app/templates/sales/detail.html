@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ sale.receipt_no }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="eyebrow"><a href="{{ url_for('sales.history') }}" style="color:var(--primary-dk)">Sales</a> / Receipt</div><h1>{{ sale.receipt_no }}</h1><div class="sub">{{ sale.sale_date.strftime('%d %B %Y at %H:%M') }}</div></div>
+  <div style="display:flex;gap:10px">
+    <button class="btn btn-ghost" onclick="window.print()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>Print</button>
+    {% if sale.status=='completed' and current_user.role in ['Admin','Manager'] %}
+    <form method="post" action="{{ url_for('sales.void', sale_id=sale.id) }}" onsubmit="return confirm('Void this sale and restore stock?')"><button class="btn btn-danger">Void sale</button></form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid g-2-1">
+  <div class="card">
+    <div class="card-head"><h3>Items</h3>{% if sale.status=='completed' %}<span class="badge ok">Completed</span>{% else %}<span class="badge out">Voided</span>{% endif %}</div>
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th>Product</th><th class="text-right">Unit price</th><th>Qty</th><th class="text-right">Subtotal</th></tr></thead>
+      <tbody>
+        {% for it in sale.items %}
+        <tr>
+          <td class="t-strong">{{ it.product.name if it.product else 'Deleted product' }}</td>
+          <td class="text-right">{{ CURRENCY }} {{ "{:,.2f}".format(it.unit_price) }}</td>
+          <td>{{ it.quantity }}</td>
+          <td class="text-right t-num">{{ CURRENCY }} {{ "{:,.2f}".format(it.subtotal) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot><tr><td colspan="3" class="text-right t-strong" style="padding-top:16px">Total</td><td class="text-right t-num" style="font-size:18px;color:var(--primary-dk);padding-top:16px">{{ CURRENCY }} {{ "{:,.2f}".format(sale.total_amount) }}</td></tr></tfoot>
+    </table></div>
+  </div>
+
+  <div class="stack" style="gap:18px">
+    <div class="card"><div class="card-pad">
+      <h3 style="font-size:15px;margin-bottom:14px">Details</h3>
+      <div class="row-between" style="margin-bottom:10px"><span class="muted">Cashier</span><span class="t-strong">{{ sale.user.name }}</span></div>
+      <div class="row-between" style="margin-bottom:10px"><span class="muted">Customer</span><span class="t-strong">{{ sale.customer.name if sale.customer else 'Walk-in' }}</span></div>
+      <div class="row-between" style="margin-bottom:10px"><span class="muted">Items</span><span>{{ sale.item_count }}</span></div>
+      <div class="divider"></div>
+      <div class="row-between"><span class="muted">Payment method</span>{% if sale.payment %}<span class="badge info">{{ sale.payment.method }}</span>{% else %}<span>—</span>{% endif %}</div>
+    </div></div>
+    <div class="card"><div class="card-pad text-center">
+      <div class="muted" style="font-size:12.5px">Amount paid</div>
+      <div class="kpi-val" style="font-size:32px;margin-top:4px">{{ CURRENCY }} {{ "{:,.0f}".format(sale.total_amount) }}</div>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

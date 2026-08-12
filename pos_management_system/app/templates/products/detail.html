@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="eyebrow"><a href="{{ url_for('products.index') }}" style="color:var(--primary-dk)">Products</a> / Detail</div><h1>{{ product.name }}</h1><div class="sub t-mono">{{ product.sku }}</div></div>
+  {% if current_user.role in ['Admin','Manager','Storekeeper'] %}
+  <div style="display:flex;gap:10px">
+    <a href="{{ url_for('products.edit', product_id=product.id) }}" class="btn btn-ghost">Edit</a>
+    <form method="post" action="{{ url_for('products.deactivate', product_id=product.id) }}" onsubmit="return confirm('Deactivate this product?')">
+      <button class="btn btn-danger">Deactivate</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+<div class="grid g-1-2">
+  <div class="card"><div class="card-pad">
+    <div class="prod-thumb" style="height:150px;border-radius:12px;font-size:52px">{{ product.name[0] }}</div>
+    <div style="margin-top:16px">
+      <div class="muted" style="font-size:12.5px">Selling price</div>
+      <div class="kpi-val" style="font-size:30px;margin-top:2px">{{ CURRENCY }} {{ "{:,.2f}".format(product.price) }}</div>
+    </div>
+    <div class="divider"></div>
+    <div class="row-between" style="margin-bottom:10px"><span class="muted">Category</span><span class="t-strong">{{ product.category.name if product.category else '—' }}</span></div>
+    <div class="row-between" style="margin-bottom:10px"><span class="muted">Current stock</span><span class="t-num">{{ product.stock_qty }}</span></div>
+    <div class="row-between" style="margin-bottom:10px"><span class="muted">Reorder level</span><span>{{ product.reorder_level }}</span></div>
+    <div class="row-between"><span class="muted">Status</span>
+      {% if product.stock_status=='out' %}<span class="badge out">Out of stock</span>
+      {% elif product.stock_status=='low' %}<span class="badge low">Low stock</span>
+      {% else %}<span class="badge ok">In stock</span>{% endif %}
+    </div>
+  </div></div>
+
+  <div class="stack" style="gap:18px">
+    <div class="grid g-3">
+      <div class="kpi ink"><div class="kpi-label">Units sold</div><div class="kpi-val" style="font-size:24px">{{ product.units_sold }}</div></div>
+      <div class="kpi"><div class="kpi-label">Stock value</div><div class="kpi-val" style="font-size:24px"><span class="cur">{{ CURRENCY }}</span>{{ "{:,.0f}".format(product.price * product.stock_qty) }}</div></div>
+      <div class="kpi accent"><div class="kpi-label">Appears in</div><div class="kpi-val" style="font-size:24px">{{ product.sale_items|length }} <span style="font-size:14px;color:var(--faint)">sales</span></div></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Recent sales</h3></div>
+      <div class="table-wrap"><table class="data">
+        <thead><tr><th>Receipt</th><th>Date</th><th>Qty</th><th class="text-right">Subtotal</th></tr></thead>
+        <tbody>
+          {% for item in product.sale_items[-8:]|reverse %}
+          <tr onclick="location.href='{{ url_for('sales.detail', sale_id=item.sale_id) }}'" style="cursor:pointer">
+            <td class="t-mono">{{ item.sale.receipt_no }}</td>
+            <td>{{ item.sale.sale_date.strftime('%d %b %Y') }}</td>
+            <td>{{ item.quantity }}</td>
+            <td class="text-right t-num">{{ CURRENCY }} {{ "{:,.0f}".format(item.subtotal) }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" class="empty">This product hasn't sold yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

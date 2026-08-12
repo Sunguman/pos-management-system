@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PesaPoint · Modern POS for growing shops</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body style="background:#fff">
+<nav class="lp-nav">
+  <div class="inner">
+    <div class="brand-mark">P</div>
+    <div class="brand-name" style="color:var(--text)">PesaPoint<small>POS MANAGEMENT</small></div>
+    <div class="links">
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#pages">Modules</a>
+      <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-sm">Sign in</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="pill">● Built for Kenyan retail &amp; FMCG</div>
+  <h1>The point of sale that <span class="g">runs the whole shop.</span></h1>
+  <p>Ring up sales, track stock, know your customers and read your numbers — one clean web app for small and medium businesses.</p>
+  <div class="cta">
+    <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-lg">Open the app</a>
+    <a href="#features" class="btn btn-ghost btn-lg">See features</a>
+  </div>
+
+  <div class="hero-shot">
+    <div class="frame">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <div class="screen">
+        <div class="kpi"><div class="kpi-label" style="font-size:11px">Today's Sales</div><div class="kpi-val" style="font-size:20px">KES 48,200</div></div>
+        <div class="kpi accent"><div class="kpi-label" style="font-size:11px">Transactions</div><div class="kpi-val" style="font-size:20px">126</div></div>
+        <div class="kpi ink"><div class="kpi-label" style="font-size:11px">Products</div><div class="kpi-val" style="font-size:20px">340</div></div>
+        <div class="kpi amber"><div class="kpi-label" style="font-size:11px">Low Stock</div><div class="kpi-val" style="font-size:20px">7</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="section-head"><div class="eyebrow">Everything in one place</div><h2>Made for the counter, not the classroom</h2><p>The tools a busy shop actually uses, designed to stay out of your way.</p></div>
+  <div class="feat-grid">
+    {% set feats = [
+      ('Fast checkout','Search, tap, take payment. Cash, M-Pesa or card — receipts in seconds.'),
+      ('Live inventory','Stock drops automatically with every sale and warns you before you run out.'),
+      ('Product management','SKUs, categories, prices and stock levels, all editable in a click.'),
+      ('Customer profiles','See who buys what, how often, and how much they have spent.'),
+      ('Reports & charts','Sales trends, top products and payment mix over any date range.'),
+      ('Roles & access','Admin, Manager, Cashier and Storekeeper each see exactly what they need.')
+    ] %}
+    {% for title, desc in feats %}
+    <div class="feat">
+      <div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg></div>
+      <h3>{{ title }}</h3><p>{{ desc }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section" id="pricing" style="background:var(--canvas);max-width:none;padding-left:0;padding-right:0">
+  <div style="max-width:1140px;margin:0 auto;padding:0 24px">
+    <div class="section-head"><div class="eyebrow">Simple pricing</div><h2>Plans that grow with the shop</h2></div>
+    <div class="plans">
+      <div class="plan">
+        <h3>Starter</h3><div class="amt">KES 0<small>/mo</small></div>
+        <p class="muted" style="font-size:13.5px">For a single till getting started.</p>
+        <ul>{% for f in ['1 user account','Products & checkout','Basic sales history'] %}<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>{{ f }}</li>{% endfor %}</ul>
+        <a href="{{ url_for('auth.login') }}" class="btn btn-ghost" style="width:100%;justify-content:center">Get started</a>
+      </div>
+      <div class="plan featured">
+        <div class="tag">MOST POPULAR</div>
+        <h3>Business</h3><div class="amt">KES 2,500<small>/mo</small></div>
+        <p class="muted" style="font-size:13.5px">For a growing shop with a team.</p>
+        <ul>{% for f in ['Unlimited users & roles','Inventory alerts','Reports & analytics','Customer profiles'] %}<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>{{ f }}</li>{% endfor %}</ul>
+        <a href="{{ url_for('auth.login') }}" class="btn btn-primary" style="width:100%;justify-content:center">Choose Business</a>
+      </div>
+      <div class="plan">
+        <h3>Enterprise</h3><div class="amt">Custom</div>
+        <p class="muted" style="font-size:13.5px">Multi-branch and integrations.</p>
+        <ul>{% for f in ['Multiple branches','M-Pesa & card integration','Priority support'] %}<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>{{ f }}</li>{% endfor %}</ul>
+        <a href="{{ url_for('auth.login') }}" class="btn btn-ghost" style="width:100%;justify-content:center">Talk to us</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="lp-cta">
+    <h2>Ready to open the till?</h2>
+    <p>Sign in with a demo account and explore the full system.</p>
+    <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-lg">Open PesaPoint</a>
+  </div>
+</section>
+
+<footer class="lp-foot"><div class="inner"><div>© 2026 PesaPoint POS · Flask + PostgreSQL</div><div>Nairobi, Kenya</div></div></footer>
+</body>
+</html>
